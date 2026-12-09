@@ -3,7 +3,7 @@
  * Strategie: Precache der 3 Kern-Ressourcen + Cache-First für 100 % Offline-Betrieb
  */
 
-const CACHE_NAME = 'wacken-pils-petition-v2';
+const CACHE_NAME = 'wacken-pils-petition-v3';
 
 const PRECACHE_ASSETS = [
   './',
