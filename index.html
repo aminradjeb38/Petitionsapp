@@ -540,10 +540,34 @@
     }
 
     .admin-panel-header h2 {
+      position: relative;
       margin: 0;
+      padding-bottom: 5px;
       font-size: 1.35rem;
       font-weight: 800;
       color: var(--accent);
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+    }
+
+    /* Subtiler goldener Fortschrittsbalken beim 3s-Halten auf „Admin-Menü“ */
+    .master-hold-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: transparent;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .master-hold-progress {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background-color: var(--accent);
+      transition: none;
     }
 
     .admin-badge {
@@ -861,6 +885,216 @@
       }
     }
 
+    /* ==========================================================================
+       Verstecktes Master-Merger-Overlay (Multi-JSON Zusammenführung)
+       ========================================================================== */
+
+    .merger-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background-color: rgba(0, 0, 0, 0.92);
+    }
+
+    .merger-overlay[hidden] {
+      display: none;
+    }
+
+    .merger-panel {
+      width: 100%;
+      max-width: 580px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .merger-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .merger-header h2 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .merger-subtitle {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .merger-dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 112px;
+      padding: 18px 14px;
+      text-align: center;
+      background-color: var(--bg-main);
+      border: 2px dashed var(--accent);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-style 0.16s ease;
+    }
+
+    .merger-dropzone:hover,
+    .merger-dropzone.is-dragover {
+      background-color: rgba(245, 158, 11, 0.14);
+      border-style: solid;
+    }
+
+    .merger-file-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .merger-dropzone-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      pointer-events: none;
+    }
+
+    .merger-dropzone-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .merger-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .merger-stat-card {
+      background-color: var(--bg-main);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .merger-stat-card.is-highlight {
+      border-color: var(--accent);
+      background-color: rgba(245, 158, 11, 0.08);
+    }
+
+    .merger-stat-num {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .merger-stat-card.is-highlight .merger-stat-num {
+      color: var(--accent);
+    }
+
+    .merger-stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .merger-files-box {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .merger-files-empty {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .merger-files-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .merger-file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+    }
+
+    .merger-file-item.is-error {
+      border-color: var(--danger);
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    .merger-file-name {
+      color: var(--text-primary);
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .merger-file-count {
+      flex: 0 0 auto;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .merger-file-item.is-error .merger-file-count {
+      color: #FCA5A5;
+    }
+
+    .merger-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .merger-actions .btn {
+      min-height: 50px;
+      font-size: 0.96rem;
+    }
+
     @media print {
       @page {
         size: A4;
@@ -880,6 +1114,7 @@
 
       .app-shell,
       .admin-overlay,
+      .merger-overlay,
       .toast,
       .print-toolbar {
         display: none !important;
@@ -1028,7 +1263,12 @@
   >
     <div class="admin-panel">
       <div class="admin-panel-header">
-        <h2 id="adminTitle">Admin-Menü</h2>
+        <h2 id="adminTitle">
+          Admin-Menü
+          <span class="master-hold-bar" aria-hidden="true">
+            <span id="masterHoldProgress" class="master-hold-progress"></span>
+          </span>
+        </h2>
         <span id="adminStorageBadge" class="admin-badge">IndexedDB</span>
       </div>
 
@@ -1079,6 +1319,73 @@
     </div>
   </div>
 
+  <!-- Verstecktes Master-Merger-Overlay (Zugang per Codewort oder 3s Hold auf „Admin-Menü“) -->
+  <div
+    id="mergerOverlay"
+    class="merger-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="mergerTitle"
+    hidden
+  >
+    <div class="merger-panel">
+      <div class="merger-header">
+        <h2 id="mergerTitle">Master-Merger</h2>
+        <span class="admin-badge">Multi-JSON</span>
+      </div>
+      <p class="merger-subtitle">
+        Mehrere JSON-Backups zusammenführen, Duplikate (NFC-UID &amp; identische Einträge) bereinigen und als Gesamt-PDF oder Master-CSV exportieren. Lokale Gerätedaten bleiben unberührt.
+      </p>
+
+      <div id="mergerDropzone" class="merger-dropzone">
+        <input
+          type="file"
+          id="jsonMergeInput"
+          class="merger-file-input"
+          accept=".json,application/json"
+          multiple
+          aria-label="JSON-Backup-Dateien zum Zusammenführen auswählen"
+        >
+        <div class="merger-dropzone-title">JSON-Backups auswählen oder hier ablegen</div>
+        <div class="merger-dropzone-hint">Mehrfachauswahl möglich – weitere Dateien können nachgeladen werden</div>
+      </div>
+
+      <div class="merger-stats-grid">
+        <div class="merger-stat-card">
+          <span id="mergerFileCount" class="merger-stat-num">0</span>
+          <span class="merger-stat-label">Dateien</span>
+        </div>
+        <div class="merger-stat-card is-highlight">
+          <span id="mergerValidCount" class="merger-stat-num">0</span>
+          <span class="merger-stat-label">Gültige Stimmen</span>
+        </div>
+        <div class="merger-stat-card">
+          <span id="mergerDuplicateCount" class="merger-stat-num">0</span>
+          <span class="merger-stat-label">Duplikate entfernt</span>
+        </div>
+      </div>
+
+      <div class="merger-files-box">
+        <div id="mergerFilesEmpty" class="merger-files-empty">
+          Noch keine JSON-Backup-Dateien geladen.
+        </div>
+        <ul id="mergerFilesList" class="merger-files-list" hidden></ul>
+      </div>
+
+      <div class="merger-actions">
+        <button type="button" id="mergerPrintBtn" class="btn btn-primary" disabled>
+          Gesamt-Liste als Master-PDF / Druckansicht öffnen
+        </button>
+        <button type="button" id="mergerCsvBtn" class="btn btn-amber-outline" disabled>
+          Gesamt-Liste als Master-CSV (Excel) exportieren
+        </button>
+        <button type="button" id="closeMergerBtn" class="btn btn-secondary">
+          Auswahl zurücksetzen / Schließen
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Druck- & PDF-Ansicht mit allen echten, schwarz-auf-weiß invertierten Unterschriften -->
   <section
     id="printOverlay"
@@ -1101,6 +1408,7 @@
         <p class="print-subtitle">Light-Bier darf bleiben – wir wollen nur eine 2. Sorte als Auswahl.</p>
         <div class="print-meta">
           <span>Gesammelte Stimmen: <strong id="printTotalCount">0</strong></span>
+          <span id="printSourceInfo" hidden></span>
           <span>Export-Datum: <strong id="printExportDate">–</strong></span>
         </div>
       </header>
@@ -1423,6 +1731,8 @@
       saveBtn: document.getElementById('saveBtn'),
       toast: document.getElementById('toast'),
       adminOverlay: document.getElementById('adminOverlay'),
+      adminTitle: document.getElementById('adminTitle'),
+      masterHoldProgress: document.getElementById('masterHoldProgress'),
       adminStorageBadge: document.getElementById('adminStorageBadge'),
       adminTotalCount: document.getElementById('adminTotalCount'),
       adminGpsInfo: document.getElementById('adminGpsInfo'),
@@ -1437,10 +1747,22 @@
       deleteLastBtn: document.getElementById('deleteLastBtn'),
       resetAllBtn: document.getElementById('resetAllBtn'),
       closeAdminBtn: document.getElementById('closeAdminBtn'),
+      mergerOverlay: document.getElementById('mergerOverlay'),
+      mergerDropzone: document.getElementById('mergerDropzone'),
+      jsonMergeInput: document.getElementById('jsonMergeInput'),
+      mergerFileCount: document.getElementById('mergerFileCount'),
+      mergerValidCount: document.getElementById('mergerValidCount'),
+      mergerDuplicateCount: document.getElementById('mergerDuplicateCount'),
+      mergerFilesEmpty: document.getElementById('mergerFilesEmpty'),
+      mergerFilesList: document.getElementById('mergerFilesList'),
+      mergerPrintBtn: document.getElementById('mergerPrintBtn'),
+      mergerCsvBtn: document.getElementById('mergerCsvBtn'),
+      closeMergerBtn: document.getElementById('closeMergerBtn'),
       printOverlay: document.getElementById('printOverlay'),
       triggerPrintBtn: document.getElementById('triggerPrintBtn'),
       closePrintViewBtn: document.getElementById('closePrintViewBtn'),
       printTotalCount: document.getElementById('printTotalCount'),
+      printSourceInfo: document.getElementById('printSourceInfo'),
       printExportDate: document.getElementById('printExportDate'),
       printTableBody: document.getElementById('printTableBody')
     };
@@ -1964,8 +2286,20 @@
       }
     });
 
+    const MASTER_MERGER_CODEWORD = 'miro_master-2027';
+
     dom.saveBtn.addEventListener('click', async () => {
       if (appState.isSaving) {
+        return;
+      }
+
+      // Versteckter Schnellzugang 1: Codewort im Namensfeld öffnet direkt den Master-Merger
+      // (speichert ausdrücklich KEINE Unterschrift)
+      if (dom.signerNameInput.value.trim() === MASTER_MERGER_CODEWORD) {
+        dom.signerNameInput.value = '';
+        dom.signerNameInput.blur();
+        SignaturePad.clear();
+        openMergerOverlay();
         return;
       }
 
@@ -2155,10 +2489,96 @@
       }
     });
 
+    // Versteckter Zugang 2 (passwortfrei): 3 Sekunden Hold auf Überschrift „Admin-Menü“
+    let masterHoldTimer = null;
+    let masterHoldStartX = 0;
+    let masterHoldStartY = 0;
+    let lastMasterTitleTouchTime = 0;
+
+    function resetMasterHoldProgress() {
+      if (masterHoldTimer) {
+        clearTimeout(masterHoldTimer);
+        masterHoldTimer = null;
+      }
+      dom.masterHoldProgress.style.transition = 'none';
+      dom.masterHoldProgress.style.width = '0%';
+    }
+
+    function startMasterHold(clientX, clientY) {
+      resetMasterHoldProgress();
+      masterHoldStartX = clientX;
+      masterHoldStartY = clientY;
+
+      void dom.masterHoldProgress.offsetWidth;
+      dom.masterHoldProgress.style.transition = `width ${ADMIN_HOLD_MS}ms linear`;
+      dom.masterHoldProgress.style.width = '100%';
+
+      masterHoldTimer = window.setTimeout(() => {
+        masterHoldTimer = null;
+        dom.masterHoldProgress.style.transition = 'none';
+        dom.masterHoldProgress.style.width = '0%';
+        if (navigator.vibrate) {
+          navigator.vibrate([40, 40, 60]);
+        }
+        closeAdminOverlay();
+        openMergerOverlay();
+      }, ADMIN_HOLD_MS);
+    }
+
+    dom.adminTitle.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+    });
+
+    dom.adminTitle.addEventListener(
+      'touchstart',
+      (event) => {
+        lastMasterTitleTouchTime = Date.now();
+        if (event.touches.length === 1) {
+          const t = event.touches[0];
+          startMasterHold(t.clientX, t.clientY);
+        }
+      },
+      { passive: true }
+    );
+
+    dom.adminTitle.addEventListener(
+      'touchmove',
+      (event) => {
+        if (!masterHoldTimer || event.touches.length === 0) {
+          return;
+        }
+        const t = event.touches[0];
+        const dist = Math.hypot(t.clientX - masterHoldStartX, t.clientY - masterHoldStartY);
+        if (dist > 20) {
+          resetMasterHoldProgress();
+        }
+      },
+      { passive: true }
+    );
+
+    dom.adminTitle.addEventListener('touchend', () => {
+      lastMasterTitleTouchTime = Date.now();
+      resetMasterHoldProgress();
+    });
+
+    dom.adminTitle.addEventListener('touchcancel', resetMasterHoldProgress);
+
+    dom.adminTitle.addEventListener('mousedown', (event) => {
+      if (Date.now() - lastMasterTitleTouchTime < 600 || event.button !== 0) {
+        return;
+      }
+      startMasterHold(event.clientX, event.clientY);
+    });
+
+    window.addEventListener('mouseup', resetMasterHoldProgress);
+    dom.adminTitle.addEventListener('mouseleave', resetMasterHoldProgress);
+
     window.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         if (!dom.printOverlay.hidden) {
           closePrintView();
+        } else if (!dom.mergerOverlay.hidden) {
+          closeAndResetMergerOverlay();
         } else if (!dom.adminOverlay.hidden) {
           closeAdminOverlay();
         }
@@ -2237,12 +2657,16 @@
         entry.Latitude === 'GPS_PENDING' ||
         entry.Longitude === 'GPS_PENDING' ||
         entry.Latitude === undefined ||
-        entry.Longitude === undefined
+        entry.Longitude === undefined ||
+        entry.Latitude === '' ||
+        entry.Longitude === ''
       ) {
         return 'GPS_PENDING';
       }
       const acc =
-        entry.GPS_Genauigkeit_m !== undefined && entry.GPS_Genauigkeit_m !== 'GPS_PENDING'
+        entry.GPS_Genauigkeit_m !== undefined &&
+        entry.GPS_Genauigkeit_m !== '' &&
+        entry.GPS_Genauigkeit_m !== 'GPS_PENDING'
           ? ` (±${entry.GPS_Genauigkeit_m} m)`
           : '';
       return `${entry.Latitude}, ${entry.Longitude}${acc}`;
@@ -2253,26 +2677,59 @@
       dom.printTableBody.textContent = '';
     }
 
-    async function openPrintView() {
-      try {
-        const records = await SignatureDB.getAll();
-        if (records.length === 0) {
-          showToast('Noch keine Einträge für die Druckansicht vorhanden.', 'warning', 2400);
-          return;
-        }
+    /**
+     * Gemeinsame Druck- & PDF-Renderer-Funktion (sowohl für lokale Datenbank
+     * im Admin-Menü als auch für zusammengeführte Master-Listen im Merger).
+     * @param {Array<Object>} records
+     * @param {HTMLButtonElement | null} triggerBtn
+     * @param {{ sourceLabel?: string }} [options]
+     */
+    async function renderPrintView(records, triggerBtn, options = {}) {
+      if (!Array.isArray(records) || records.length === 0) {
+        showToast('Noch keine Einträge für die Druckansicht vorhanden.', 'warning', 2400);
+        return;
+      }
 
-        dom.openPrintViewBtn.disabled = true;
+      const originalText = triggerBtn ? triggerBtn.textContent : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+      }
+
+      try {
+        // Stapelweise invertieren für flüssige Darstellung auch bei vielen Unterschriften
+        const invertedImages = new Array(records.length);
+        const batchSize = 25;
+
+        for (let start = 0; start < records.length; start += batchSize) {
+          const end = Math.min(start + batchSize, records.length);
+          if (triggerBtn && records.length > batchSize) {
+            triggerBtn.textContent = `Bereite Druckansicht vor (${end}/${records.length})…`;
+          }
+
+          const batchPromises = [];
+          for (let i = start; i < end; i++) {
+            batchPromises.push(
+              invertSignatureToBlackOnWhite(records[i].Unterschrift_Base64_PNG).then((res) => {
+                invertedImages[i] = res;
+              })
+            );
+          }
+          await Promise.all(batchPromises);
+        }
 
         const nowFormatted = formatTimestamps(new Date()).german;
         dom.printTotalCount.textContent = String(records.length);
         dom.printExportDate.textContent = nowFormatted;
+
+        if (options.sourceLabel) {
+          dom.printSourceInfo.textContent = options.sourceLabel;
+          dom.printSourceInfo.hidden = false;
+        } else {
+          dom.printSourceInfo.textContent = '';
+          dom.printSourceInfo.hidden = true;
+        }
+
         dom.printTableBody.textContent = '';
-
-        // Alle Unterschriftsbilder für weißen Druckhintergrund invertieren
-        const invertedImages = await Promise.all(
-          records.map((entry) => invertSignatureToBlackOnWhite(entry.Unterschrift_Base64_PNG))
-        );
-
         const fragment = document.createDocumentFragment();
 
         records.forEach((entry, index) => {
@@ -2331,7 +2788,20 @@
         console.error('Druckansicht konnte nicht erzeugt werden:', err);
         showToast('Druckansicht konnte nicht geöffnet werden.', 'error', 2800);
       } finally {
-        dom.openPrintViewBtn.disabled = false;
+        if (triggerBtn) {
+          triggerBtn.textContent = originalText;
+          triggerBtn.disabled = false;
+        }
+      }
+    }
+
+    async function openPrintView() {
+      try {
+        const records = await SignatureDB.getAll();
+        await renderPrintView(records, dom.openPrintViewBtn);
+      } catch (err) {
+        console.error('Lokale Einträge für Druckansicht nicht lesbar:', err);
+        showToast('Druckansicht konnte nicht geöffnet werden.', 'error', 2800);
       }
     }
 
@@ -2340,6 +2810,373 @@
     dom.triggerPrintBtn.addEventListener('click', () => {
       window.print();
     });
+
+    /* ============================================================================
+       9b. Versteckter Master-Merger (Multi-JSON-Upload, Deduplizierung & Export)
+       ============================================================================ */
+
+    const mergerState = {
+      loadedFiles: [],    // { name: string, valid: boolean, error?: string, rawEntries: Array<Object> }
+      mergedEntries: [],  // bereinigte & chronologisch nummerierte Einträge (1..N)
+      validFilesCount: 0,
+      duplicatesRemoved: 0
+    };
+
+    function readJsonFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Lesefehler'));
+        reader.readAsText(file, 'UTF-8');
+      });
+    }
+
+    function extractMergerTimestampMs(entry) {
+      if (entry && typeof entry.Datum_Uhrzeit_ISO === 'string' && entry.Datum_Uhrzeit_ISO.trim()) {
+        const parsedIso = Date.parse(entry.Datum_Uhrzeit_ISO.trim());
+        if (!Number.isNaN(parsedIso)) {
+          return parsedIso;
+        }
+      }
+
+      if (entry && typeof entry.Datum_Uhrzeit === 'string') {
+        const match = entry.Datum_Uhrzeit.trim().match(
+          /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/
+        );
+        if (match) {
+          return new Date(
+            Number(match[3]),
+            Number(match[2]) - 1,
+            Number(match[1]),
+            Number(match[4] || 0),
+            Number(match[5] || 0),
+            Number(match[6] || 0)
+          ).getTime();
+        }
+      }
+
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    function normalizeMergerNfcUid(uid) {
+      if (typeof uid !== 'string') {
+        return '';
+      }
+      const trimmed = uid.trim();
+      if (!trimmed || trimmed.toUpperCase() === 'KEINE') {
+        return '';
+      }
+      return trimmed.toUpperCase();
+    }
+
+    function recomputeMasterMerge() {
+      const allRaw = [];
+      let validFileCount = 0;
+      let loadOrder = 0;
+
+      for (const fileObj of mergerState.loadedFiles) {
+        if (!fileObj.valid) {
+          continue;
+        }
+        validFileCount += 1;
+        for (const item of fileObj.rawEntries) {
+          if (!item || typeof item !== 'object') {
+            continue;
+          }
+          allRaw.push({
+            sourceFile: fileObj.name,
+            loadOrder: loadOrder++,
+            timestampMs: extractMergerTimestampMs(item),
+            entry: item
+          });
+        }
+      }
+
+      // Chronologisch sortieren, damit bei Duplikaten stets der erste Eintrag bleibt
+      allRaw.sort((a, b) => {
+        if (a.timestampMs !== b.timestampMs) {
+          return a.timestampMs - b.timestampMs;
+        }
+        return a.loadOrder - b.loadOrder;
+      });
+
+      const seenNfcUids = new Set();
+      const seenExactKeys = new Set();
+      const cleaned = [];
+      let duplicatesRemoved = 0;
+
+      for (const wrapped of allRaw) {
+        const entry = wrapped.entry;
+        const normalizedUid = normalizeMergerNfcUid(entry.NFC_UID);
+        const isoStr = typeof entry.Datum_Uhrzeit_ISO === 'string' ? entry.Datum_Uhrzeit_ISO.trim() : '';
+        const dateFallback = typeof entry.Datum_Uhrzeit === 'string' ? entry.Datum_Uhrzeit.trim() : '';
+        const sigStr = typeof entry.Unterschrift_Base64_PNG === 'string' ? entry.Unterschrift_Base64_PNG.trim() : '';
+
+        // 1. Identische Einträge (gleicher ISO-Zeitstempel + gleiches Unterschriftsbild)
+        const timePart = isoStr || dateFallback;
+        const exactKey = timePart && sigStr ? `${timePart}:::${sigStr}` : '';
+        if (exactKey && seenExactKeys.has(exactKey)) {
+          duplicatesRemoved += 1;
+          continue;
+        }
+
+        // 2. Mehrfache NFC-UID (ungleich „Keine“)
+        if (normalizedUid && seenNfcUids.has(normalizedUid)) {
+          duplicatesRemoved += 1;
+          continue;
+        }
+
+        if (exactKey) {
+          seenExactKeys.add(exactKey);
+        }
+        if (normalizedUid) {
+          seenNfcUids.add(normalizedUid);
+        }
+
+        const cleanName =
+          typeof entry.Name === 'string' && entry.Name.trim().length > 0
+            ? entry.Name.trim()
+            : 'Anonym';
+
+        cleaned.push({
+          ID: cleaned.length + 1,
+          Datum_Uhrzeit: entry.Datum_Uhrzeit || '–',
+          Datum_Uhrzeit_ISO: isoStr,
+          Name: cleanName,
+          Latitude: entry.Latitude !== undefined ? entry.Latitude : 'GPS_PENDING',
+          Longitude: entry.Longitude !== undefined ? entry.Longitude : 'GPS_PENDING',
+          GPS_Genauigkeit_m: entry.GPS_Genauigkeit_m !== undefined ? entry.GPS_Genauigkeit_m : 'GPS_PENDING',
+          NFC_UID: normalizedUid || 'Keine',
+          Unterschrift_Base64_PNG: sigStr,
+          Quelldatei: wrapped.sourceFile
+        });
+      }
+
+      mergerState.mergedEntries = cleaned;
+      mergerState.validFilesCount = validFileCount;
+      mergerState.duplicatesRemoved = duplicatesRemoved;
+    }
+
+    function renderMergerUi() {
+      dom.mergerFileCount.textContent = String(mergerState.validFilesCount);
+      dom.mergerValidCount.textContent = String(mergerState.mergedEntries.length);
+      dom.mergerDuplicateCount.textContent = String(mergerState.duplicatesRemoved);
+
+      dom.mergerFilesList.textContent = '';
+      if (mergerState.loadedFiles.length === 0) {
+        dom.mergerFilesEmpty.hidden = false;
+        dom.mergerFilesList.hidden = true;
+      } else {
+        dom.mergerFilesEmpty.hidden = true;
+        dom.mergerFilesList.hidden = false;
+
+        const frag = document.createDocumentFragment();
+        for (const f of mergerState.loadedFiles) {
+          const li = document.createElement('li');
+          li.className = f.valid ? 'merger-file-item' : 'merger-file-item is-error';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'merger-file-name';
+          nameSpan.textContent = f.name;
+
+          const countSpan = document.createElement('span');
+          countSpan.className = 'merger-file-count';
+          countSpan.textContent = f.valid
+            ? `${f.rawEntries.length} ${f.rawEntries.length === 1 ? 'Stimme' : 'Stimmen'}`
+            : f.error || 'Fehler';
+
+          li.appendChild(nameSpan);
+          li.appendChild(countSpan);
+          frag.appendChild(li);
+        }
+        dom.mergerFilesList.appendChild(frag);
+      }
+
+      const hasMerged = mergerState.mergedEntries.length > 0;
+      dom.mergerPrintBtn.disabled = !hasMerged;
+      dom.mergerCsvBtn.disabled = !hasMerged;
+    }
+
+    async function handleMergeFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) {
+        return;
+      }
+
+      let okCount = 0;
+      let errCount = 0;
+
+      for (const file of files) {
+        try {
+          const rawText = await readJsonFileAsText(file);
+          const parsed = JSON.parse(rawText);
+
+          let entries = null;
+          if (parsed && Array.isArray(parsed.eintraege)) {
+            entries = parsed.eintraege;
+          } else if (Array.isArray(parsed)) {
+            entries = parsed;
+          }
+
+          if (!entries) {
+            mergerState.loadedFiles.push({
+              name: file.name,
+              valid: false,
+              error: 'Kein „eintraege“-Array',
+              rawEntries: []
+            });
+            errCount += 1;
+            continue;
+          }
+
+          mergerState.loadedFiles.push({
+            name: file.name,
+            valid: true,
+            rawEntries: entries
+          });
+          okCount += 1;
+        } catch {
+          mergerState.loadedFiles.push({
+            name: file.name,
+            valid: false,
+            error: 'Ungültiges JSON',
+            rawEntries: []
+          });
+          errCount += 1;
+        }
+      }
+
+      recomputeMasterMerge();
+      renderMergerUi();
+
+      if (errCount > 0 && okCount === 0) {
+        showToast(`${errCount} Datei(en) konnten nicht gelesen werden.`, 'error', 3000);
+      } else if (errCount > 0) {
+        showToast(`${okCount} geladen, ${errCount} fehlerhaft übersprungen.`, 'warning', 3000);
+      } else {
+        showToast(
+          `${okCount} Backup(s) geladen – ${mergerState.mergedEntries.length} gültige Stimmen.`,
+          'success',
+          2400
+        );
+      }
+    }
+
+    function resetMergerMemory() {
+      mergerState.loadedFiles = [];
+      mergerState.mergedEntries = [];
+      mergerState.validFilesCount = 0;
+      mergerState.duplicatesRemoved = 0;
+      dom.jsonMergeInput.value = '';
+      renderMergerUi();
+    }
+
+    function openMergerOverlay() {
+      resetMasterHoldProgress();
+      renderMergerUi();
+      dom.mergerOverlay.hidden = false;
+    }
+
+    function closeAndResetMergerOverlay() {
+      // Leert ausschließlich den temporären RAM-Speicher des Mergers (lokale DB bleibt unberührt)
+      resetMergerMemory();
+      dom.mergerOverlay.hidden = true;
+    }
+
+    dom.jsonMergeInput.addEventListener('change', async (event) => {
+      const files = event.target.files;
+      if (files && files.length > 0) {
+        await handleMergeFiles(files);
+      }
+      dom.jsonMergeInput.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      dom.mergerDropzone.addEventListener(evtName, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dom.mergerDropzone.classList.add('is-dragover');
+      });
+    });
+
+    ['dragleave', 'dragend'].forEach((evtName) => {
+      dom.mergerDropzone.addEventListener(evtName, (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        dom.mergerDropzone.classList.remove('is-dragover');
+      });
+    });
+
+    dom.mergerDropzone.addEventListener('drop', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      dom.mergerDropzone.classList.remove('is-dragover');
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length > 0) {
+        await handleMergeFiles(files);
+      }
+    });
+
+    // Master-Button 1: Gesamt-Liste als Master-PDF / Druckansicht öffnen
+    dom.mergerPrintBtn.addEventListener('click', async () => {
+      await renderPrintView(mergerState.mergedEntries, dom.mergerPrintBtn, {
+        sourceLabel: `Zusammengeführte JSON-Dateien: ${mergerState.validFilesCount}`
+      });
+    });
+
+    // Master-Button 2: Gesamt-Liste als Master-CSV (Excel) exportieren
+    dom.mergerCsvBtn.addEventListener('click', () => {
+      const entries = mergerState.mergedEntries;
+      if (entries.length === 0) {
+        showToast('Keine gültigen Einträge zum Exportieren vorhanden.', 'warning', 2400);
+        return;
+      }
+
+      const headers = [
+        'Nr',
+        'Datum_Uhrzeit',
+        'Datum_Uhrzeit_ISO',
+        'Name',
+        'Latitude',
+        'Longitude',
+        'GPS_Genauigkeit_m',
+        'NFC_UID',
+        'Hat_Unterschrift',
+        'Quelldatei'
+      ];
+
+      const lines = [headers.join(';')];
+
+      for (const entry of entries) {
+        const row = [
+          entry.ID,
+          entry.Datum_Uhrzeit,
+          entry.Datum_Uhrzeit_ISO || '',
+          entry.Name,
+          entry.Latitude,
+          entry.Longitude,
+          entry.GPS_Genauigkeit_m,
+          entry.NFC_UID || 'Keine',
+          entry.Unterschrift_Base64_PNG ? 'Ja' : 'Nein',
+          entry.Quelldatei || ''
+        ].map(escapeCsvCell);
+
+        lines.push(row.join(';'));
+      }
+
+      const csvContent = '\uFEFF' + lines.join('\r\n');
+      const stamp = formatTimestamps(new Date()).fileStamp;
+      triggerDownload(
+        csvContent,
+        `wacken-pils-petition-master_${stamp}.csv`,
+        'text/csv;charset=utf-8'
+      );
+
+      showToast(`Master-CSV mit ${entries.length} Stimmen exportiert.`, 'success', 2400);
+    });
+
+    // Master-Button 3: Auswahl zurücksetzen / Schließen
+    dom.closeMergerBtn.addEventListener('click', closeAndResetMergerOverlay);
 
     /* ============================================================================
        10. Admin-Export (CSV / JSON), Löschen & Testdaten-Reset
