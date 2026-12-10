@@ -6,7 +6,7 @@
  *    stille Hintergrund-Aktualisierung bei aktiver Internetverbindung
  */
 
-const CACHE_NAME = 'wacken-bier-petition-v6';
+const CACHE_NAME = 'wacken-bier-petition-v7';
 
 const CORE_ASSETS = [
   './',
@@ -19,47 +19,71 @@ const OPTIONAL_ASSETS = [
   './icon-512.png'
 ];
 
+/**
+ * Entfernt das redirected-Flag einer Antwort (wichtig für GitHub Pages & Safari),
+ * damit Navigationen aus dem Cache niemals mit einem Redirect-Fehler abbrechen.
+ * @param {Response} response
+ * @returns {Promise<Response>}
+ */
+async function sanitizeForCache(response) {
+  if (!response.redirected) {
+    return response;
+  }
+  const body = await response.blob();
+  return new Response(body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers
+  });
+}
+
 // Installation: Alle Kern-Dateien frisch vom Server laden und cachen
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      // Pflicht-Assets frisch laden (umgeht veralteten HTTP-Cache)
-      await Promise.all(
-        CORE_ASSETS.map(async (url) => {
-          const response = await fetch(new Request(url, { cache: 'reload' }));
-          if (!response.ok) {
-            throw new Error(`Precache fehlgeschlagen für ${url}: ${response.status}`);
-          }
-          await cache.put(url, response);
-        })
-      );
+    caches
+      .open(CACHE_NAME)
+      .then(async (cache) => {
+        // Pflicht-Assets frisch laden (umgeht veralteten HTTP-Cache)
+        await Promise.all(
+          CORE_ASSETS.map(async (url) => {
+            const response = await fetch(new Request(url, { cache: 'reload' }));
+            if (!response.ok) {
+              throw new Error(`Precache fehlgeschlagen für ${url}: ${response.status}`);
+            }
+            const clean = await sanitizeForCache(response);
+            await cache.put(url, clean);
+          })
+        );
 
-      // Icons ebenfalls frisch cachen (resilient, damit Installation nie an einem Icon scheitert)
-      await Promise.allSettled(
-        OPTIONAL_ASSETS.map(async (url) => {
-          const response = await fetch(new Request(url, { cache: 'reload' }));
-          if (response.ok) {
-            await cache.put(url, response);
-          }
-        })
-      );
-    })
+        // Icons ebenfalls frisch cachen (resilient, damit Installation nie an einem Icon scheitert)
+        await Promise.allSettled(
+          OPTIONAL_ASSETS.map(async (url) => {
+            const response = await fetch(new Request(url, { cache: 'reload' }));
+            if (response.ok) {
+              const clean = await sanitizeForCache(response);
+              await cache.put(url, clean);
+            }
+          })
+        );
+      })
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-// Aktivierung: Alle älteren Cache-Versionen (z. B. v1–v4) löschen & Clients übernehmen
+// Aktivierung: Alle älteren Cache-Versionen (v1–v6) löschen & Clients übernehmen
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((oldKey) => caches.delete(oldKey))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((oldKey) => caches.delete(oldKey))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 // Fetch: Sofortige Auslieferung aus dem Cache (100 % offline & Lie-Fi-fest)
@@ -74,26 +98,40 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Service Worker selbst niemals aus dem Cache ausliefern
+  if (requestUrl.pathname.endsWith('/sw.js')) {
+    return;
+  }
+
+  // Netzwerk-Update SYNCHRON starten und klonen, bevor respondWith die Response liest
+  const networkUpdatePromise = fetch(event.request)
+    .then(async (networkResponse) => {
+      if (
+        networkResponse &&
+        networkResponse.status === 200 &&
+        networkResponse.type === 'basic'
+      ) {
+        const cloneForCache = networkResponse.clone();
+        caches
+          .open(CACHE_NAME)
+          .then(async (cache) => {
+            const clean = await sanitizeForCache(cloneForCache);
+            await cache.put(event.request, clean);
+          })
+          .catch(() => {});
+      }
+      return networkResponse;
+    })
+    .catch(() => null);
+
+  // WICHTIG: event.waitUntil MUSS synchron im fetch-Handler aufgerufen werden
+  // (ein Aufruf erst nach einem await innerhalb von respondWith wirft InvalidStateError!)
+  event.waitUntil(networkUpdatePromise);
+
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
       const cachedResponse = await cache.match(event.request, { ignoreSearch: true });
-
-      const networkUpdatePromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (
-            networkResponse &&
-            networkResponse.status === 200 &&
-            networkResponse.type === 'basic'
-          ) {
-            cache.put(event.request, networkResponse.clone()).catch(() => {});
-          }
-          return networkResponse;
-        })
-        .catch(() => null);
-
       if (cachedResponse) {
-        // Hintergrund-Update anstoßen, ohne die Offline-/Startgeschwindigkeit zu verzögern
-        event.waitUntil(networkUpdatePromise);
         return cachedResponse;
       }
 
