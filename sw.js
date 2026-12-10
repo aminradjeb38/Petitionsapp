@@ -6,7 +6,7 @@
  *    stille Hintergrund-Aktualisierung bei aktiver Internetverbindung
  */
 
-const CACHE_NAME = 'wacken-bier-petition-v5';
+const CACHE_NAME = 'wacken-bier-petition-v6';
 
 const CORE_ASSETS = [
   './',

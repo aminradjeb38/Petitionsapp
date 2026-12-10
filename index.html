@@ -465,6 +465,15 @@
       font-size: 0.96rem;
     }
 
+    .privacy-note {
+      flex: 0 0 auto;
+      margin: 0;
+      text-align: center;
+      font-size: clamp(0.72rem, 2.6vw, 0.82rem);
+      line-height: 1.25;
+      color: var(--text-muted);
+    }
+
     /* ==========================================================================
        Toast-Feedback (immer über allen Overlays sichtbar)
        ========================================================================== */
@@ -737,6 +746,11 @@
         min-height: 48px;
         padding: 10px 14px;
         font-size: 0.98rem;
+      }
+
+      .privacy-note {
+        font-size: 0.7rem;
+        line-height: 1.15;
       }
     }
 
@@ -1278,6 +1292,8 @@
           Unterschrift speichern
         </button>
       </div>
+
+      <p class="privacy-note">Speicherung erfolgt lokal &amp; anonymisiert zur Auswertung der Petition.</p>
     </main>
   </div>
 
