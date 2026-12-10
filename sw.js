@@ -1,25 +1,54 @@
 /**
- * Service Worker für die Wacken Pils-Petition PWA (Single-File-Architektur)
- * Strategie: Precache der 3 Kern-Ressourcen + Cache-First für 100 % Offline-Betrieb
+ * Service Worker für die Wacken Bier-Petition PWA
+ * Strategie:
+ *  - Precache aller App-Dateien (mit cache: 'reload' gegen veraltete Browser-Caches)
+ *  - Stale-While-Revalidate: sofortiger Offline-/Lie-Fi-Start aus dem Cache +
+ *    stille Hintergrund-Aktualisierung bei aktiver Internetverbindung
  */
 
-const CACHE_NAME = 'wacken-pils-petition-v4';
+const CACHE_NAME = 'wacken-bier-petition-v5';
 
-const PRECACHE_ASSETS = [
+const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json'
 ];
 
-// Installation: Nur die 3 existierenden Kern-Ressourcen in den Cache laden
+const OPTIONAL_ASSETS = [
+  './icon-192.png',
+  './icon-512.png'
+];
+
+// Installation: Alle Kern-Dateien frisch vom Server laden und cachen
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // Pflicht-Assets frisch laden (umgeht veralteten HTTP-Cache)
+      await Promise.all(
+        CORE_ASSETS.map(async (url) => {
+          const response = await fetch(new Request(url, { cache: 'reload' }));
+          if (!response.ok) {
+            throw new Error(`Precache fehlgeschlagen für ${url}: ${response.status}`);
+          }
+          await cache.put(url, response);
+        })
+      );
+
+      // Icons ebenfalls frisch cachen (resilient, damit Installation nie an einem Icon scheitert)
+      await Promise.allSettled(
+        OPTIONAL_ASSETS.map(async (url) => {
+          const response = await fetch(new Request(url, { cache: 'reload' }));
+          if (response.ok) {
+            await cache.put(url, response);
+          }
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
 
-// Aktivierung: Alte Cache-Versionen aufräumen und Clients sofort übernehmen
+// Aktivierung: Alle älteren Cache-Versionen (z. B. v1–v4) löschen & Clients übernehmen
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -33,7 +62,8 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: Cache-First mit sicherem Offline-Fallback auf index.html
+// Fetch: Sofortige Auslieferung aus dem Cache (100 % offline & Lie-Fi-fest)
+// + stilles Aktualisieren im Hintergrund, sobald Internet verfügbar ist
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') {
     return;
@@ -45,34 +75,47 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cachedResponse = await cache.match(event.request, { ignoreSearch: true });
 
-      return fetch(event.request)
+      const networkUpdatePromise = fetch(event.request)
         .then((networkResponse) => {
           if (
             networkResponse &&
             networkResponse.status === 200 &&
             networkResponse.type === 'basic'
           ) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone);
-            });
+            cache.put(event.request, networkResponse.clone()).catch(() => {});
           }
           return networkResponse;
         })
-        .catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('Offline', {
-            status: 503,
-            statusText: 'Offline'
-          });
-        });
+        .catch(() => null);
+
+      if (cachedResponse) {
+        // Hintergrund-Update anstoßen, ohne die Offline-/Startgeschwindigkeit zu verzögern
+        event.waitUntil(networkUpdatePromise);
+        return cachedResponse;
+      }
+
+      const freshResponse = await networkUpdatePromise;
+      if (freshResponse) {
+        return freshResponse;
+      }
+
+      // Offline-Fallback für Seitenaufrufe (auch bei Unterpfaden / Query-Parametern)
+      if (event.request.mode === 'navigate') {
+        const fallback =
+          (await cache.match('./index.html')) ||
+          (await cache.match('./'));
+        if (fallback) {
+          return fallback;
+        }
+      }
+
+      return new Response('Offline', {
+        status: 503,
+        statusText: 'Offline'
+      });
     })
   );
 });
